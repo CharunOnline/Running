@@ -846,7 +846,10 @@
         </div>
         <div class="inp-group">
           <label>พิกัด / เส้นทาง</label>
-          <input type="text" id="inputCoords" value="14.6305° N • 102.7931° E" />
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="text" id="inputCoords" value="14.6305° N • 102.7931° E" style="flex:1;" />
+            <button type="button" class="mini-btn lime" id="btnGps" onclick="getCurrentGPS()" style="padding:11px 14px; font-size:13px;">📍 GPS</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1578,6 +1581,47 @@
       initSupabase();
       await refreshAutoCounters();
     })();
+
+    // =====================================================
+    // ดึงพิกัด GPS ปัจจุบันบน iPhone / Safari
+    // =====================================================
+    function getCurrentGPS() {
+      const btn = document.getElementById('btnGps');
+      if (!navigator.geolocation) {
+        toast('เบราว์เซอร์นี้ไม่รองรับการดึง GPS');
+        return;
+      }
+
+      const oldText = btn.textContent;
+      btn.textContent = '⏳...';
+      btn.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const latDir = lat >= 0 ? 'N' : 'S';
+          const lngDir = lng >= 0 ? 'E' : 'W';
+          const formatted = `${Math.abs(lat).toFixed(4)}° ${latDir} • ${Math.abs(lng).toFixed(4)}° ${lngDir}`;
+
+          document.getElementById('inputCoords').value = formatted;
+          updatePreview();
+          toast('✅ อัปเดตพิกัดปัจจุบันแล้ว');
+          btn.textContent = oldText;
+          btn.disabled = false;
+        },
+        (err) => {
+          if (err.code === 1) {
+            toast('กรุณากดอนุญาต Location ใน Safari ก่อน');
+          } else {
+            toast('ดึงพิกัดไม่สำเร็จ ลองกดใหม่อีกครั้ง');
+          }
+          btn.textContent = oldText;
+          btn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
   </script>
 </body>
 </html>
