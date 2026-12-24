@@ -766,6 +766,12 @@
         <input type="range" id="zoomRange" class="zoom-slider" min="0.6" max="3.5" step="0.02" value="1" />
         <button class="mini-btn" onclick="resetTransform()">รีเซ็ต</button>
       </div>
+      <!-- แถบเลื่อนปรับความโปร่งแสงของกล่องสถิติ บน & ล่าง -->
+      <div class="photo-toolbar" style="margin-top:8px;">
+        <span style="font-size:12px; color:var(--muted); white-space:nowrap;">✨ โปร่งแสง</span>
+        <input type="range" id="opacityRange" class="zoom-slider" min="0" max="0.9" step="0.02" value="0.35" />
+        <span id="opacityVal" style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--lime); min-width:34px; text-align:right;">35%</span>
+      </div>
     </div>
 
     <!-- STUDIO FORM COLUMN -->
@@ -1186,6 +1192,32 @@
         prevDist = dist;
       }
     });
+    // =====================================================
+    // ปรับความโปร่งแสงกล่องสถิติ (ด้านบน & ด้านล่าง)
+    // =====================================================
+    let statsOpacity = 0.35; // ค่าเริ่มต้น 35%
+    const opacityRange = document.getElementById('opacityRange');
+    const opacityVal = document.getElementById('opacityVal');
+
+    function applyStatsOpacity(val) {
+      statsOpacity = parseFloat(val);
+      opacityVal.textContent = `${Math.round(statsOpacity * 100)}%`;
+
+      // ปรับสีพื้นหลังและเส้นขอบของกรอบบน (.ov-pill) และกรอบล่าง (.ov-card)
+      const borderAlpha = Math.min(0.32, Math.max(0.08, statsOpacity * 0.65));
+      document.querySelectorAll('.ov-pill').forEach(el => {
+        el.style.background = `rgba(18, 23, 32, ${statsOpacity})`;
+        el.style.borderColor = `rgba(255, 255, 255, ${borderAlpha})`;
+      });
+      const ovCard = document.querySelector('.ov-card');
+      if (ovCard) {
+        ovCard.style.background = `rgba(18, 22, 28, ${statsOpacity})`;
+        ovCard.style.borderColor = `rgba(255, 255, 255, ${borderAlpha})`;
+      }
+    }
+
+    opacityRange.addEventListener('input', (e) => applyStatsOpacity(e.target.value));
+    applyStatsOpacity(opacityRange.value);
 
     function clearPointer(e) {
       pointers.delete(e.pointerId);
@@ -1411,8 +1443,9 @@
       ctx.fillText((document.getElementById('inputLocation').value || '').toUpperCase(), W - 48, 128);
 
       // Glass Pills
-      ctx.fillStyle = 'rgba(18, 23, 32, 0.58)';
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      const pillBorderAlpha = Math.min(0.32, Math.max(0.08, statsOpacity * 0.65));
+      ctx.fillStyle = `rgba(18, 23, 32, ${statsOpacity})`;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${pillBorderAlpha})`;
       ctx.lineWidth = 2;
       rRect(ctx, 48, 174, 490, 96, 20);
       ctx.fill(); ctx.stroke();
@@ -1424,7 +1457,7 @@
       ctx.font = '500 20px "JetBrains Mono", monospace';
       ctx.fillText(document.getElementById('inputCoords').value || '', 76, 250);
 
-      ctx.fillStyle = 'rgba(18, 23, 32, 0.58)';
+      ctx.fillStyle = `rgba(18, 23, 32, ${statsOpacity})`;
       rRect(ctx, W - 368, 174, 320, 96, 20);
       ctx.fill(); ctx.stroke();
       ctx.textAlign = 'right';
@@ -1443,10 +1476,10 @@
         ctx.drawImage(logoEl, W - 48 - lw, 296, lw, lh);
       }
 
-      // Bottom Stats Card
+     // Bottom Stats Card (เชื่อมค่าความโปร่งแสงจากแถบเลื่อน)
       const cX = 42, cY = H - 510, cW = W - 84, cH = 456;
-      ctx.fillStyle = 'rgba(18, 22, 28, 0.74)';
-      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.fillStyle = `rgba(18, 22, 28, ${statsOpacity})`;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${pillBorderAlpha})`;
       ctx.lineWidth = 3;
       rRect(ctx, cX, cY, cW, cH, 38);
       ctx.fill(); ctx.stroke();
