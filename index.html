@@ -2,11 +2,15 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RunLog 27" />
   <title>RUN LOG // 2027</title>
+
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-  <meta name="theme-color" content="#12161C" />
+  <meta name="theme-color" content="#0A0D12" />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,127 +23,144 @@
   <style>
     :root {
       --lime: #D4FF00;
+      --lime-glow: rgba(212, 255, 0, 0.25);
       --blue: #0055FF;
-      --bg: #0D1015;
-      --panel: #151A22;
-      --panel-2: #1C222D;
-      --border: rgba(255, 255, 255, 0.12);
+      --bg: #0A0D12;
+      --surface: #131820;
+      --surface-2: #1A212C;
+      --border: rgba(255, 255, 255, 0.1);
       --text: #F8FAFC;
-      --muted: #94A3B8;
+      --muted: #8E9BAE;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'IBM Plex Sans Thai', sans-serif;
-      min-height: 100vh;
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Nav */
-    .topbar {
+    /* Glass Header (iPhone Safe Area Ready) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: calc(var(--safe-top) + 10px) 16px 10px 16px;
+      background: rgba(10, 13, 18, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      background: rgba(13, 16, 21, 0.92);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(12px);
     }
-    .brand {
+
+    .brand-title {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
       font-size: 22px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
-    .brand-badge {
+    .brand-chip {
       background: var(--lime);
-      color: #000;
-      padding: 2px 8px;
-      border-radius: 6px;
+      color: #090B0E;
+      padding: 2px 9px;
+      border-radius: 7px;
+      box-shadow: 0 0 16px var(--lime-glow);
     }
-    .nav-tabs {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .tab-btn {
-      background: var(--panel-2);
+    .brand-year {
       color: var(--muted);
+      font-size: 16px;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
     }
-    .tab-btn.active {
-      background: var(--lime);
-      color: #000;
-      border-color: var(--lime);
-    }
-    .status-dot {
-      width: 9px;
-      height: 9px;
+    .conn-pill:active { transform: scale(0.96); }
+    .dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #EF4444;
-      display: inline-block;
-      margin-right: 4px;
     }
-    .status-dot.online { background: var(--lime); }
+    .dot.ok {
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
+    }
 
-    /* Layout */
-    .container {
-      max-width: 1220px;
+    /* Main Scroll Container */
+    .main-wrap {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 16px;
-    }
-    .studio-grid {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-    @media (max-width: 920px) {
-      .studio-grid { grid-template-columns: 1fr; }
+      padding: 14px 14px calc(var(--safe-bottom) + 148px) 14px;
     }
 
-    /* Poster Preview 9:16 */
-    .preview-wrap {
-      position: sticky;
-      top: 72px;
+    @media (min-width: 900px) {
+      .main-wrap {
+        display: grid;
+        grid-template-columns: 370px 1fr;
+        gap: 24px;
+        align-items: start;
+        padding-bottom: 40px;
+      }
+      .main-wrap.dashboard-mode {
+        display: block;
+      }
+    }
+
+    /* 9:16 Poster Stage */
+    .stage-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      margin-bottom: 16px;
     }
-    @media (max-width: 920px) {
-      .preview-wrap { position: static; }
+    @media (min-width: 900px) {
+      .stage-col {
+        position: sticky;
+        top: 76px;
+      }
     }
-    .poster-frame {
+
+    .poster-box {
       width: 100%;
-      max-width: 360px;
+      max-width: 340px;
       aspect-ratio: 9 / 16;
-      background: #1C222D;
-      border-radius: 16px;
+      background: #161C26;
+      border-radius: 22px;
       overflow: hidden;
       position: relative;
-      border: 1px solid rgba(255,255,255,0.18);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
       user-select: none;
       touch-action: none;
-      cursor: grab;
     }
-    .poster-frame:active { cursor: grabbing; }
-    .poster-bg-img {
+
+    .poster-photo {
       position: absolute;
       top: 50%;
       left: 50%;
@@ -148,676 +169,798 @@
       min-height: 100%;
       object-fit: cover;
       pointer-events: none;
+      will-change: transform;
     }
-    .poster-gradient-top {
+
+    .grad-top {
       position: absolute;
       inset: 0 0 auto 0;
-      height: 26%;
-      background: linear-gradient(to bottom, rgba(14,18,24,0.88), rgba(14,18,24,0.35), transparent);
+      height: 27%;
+      background: linear-gradient(to bottom, rgba(12, 16, 22, 0.9), rgba(12, 16, 22, 0.35), transparent);
       pointer-events: none;
     }
-    .poster-gradient-bottom {
+    .grad-bottom {
       position: absolute;
       inset: auto 0 0 0;
-      height: 44%;
-      background: linear-gradient(to top, rgba(12,16,22,0.92), rgba(12,16,22,0.52), transparent);
+      height: 45%;
+      background: linear-gradient(to top, rgba(10, 14, 20, 0.94), rgba(10, 14, 20, 0.55), transparent);
       pointer-events: none;
     }
 
-    /* Overlay Elements */
-    .ov-top {
+    /* Floating Photo Quick Actions */
+    .photo-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      max-width: 340px;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 14px;
+    }
+    .mini-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn:active { transform: scale(0.95); }
+    .mini-btn.lime {
+      background: var(--lime);
+      color: #000;
+      border-color: var(--lime);
+    }
+    .zoom-slider {
+      flex: 1;
+      accent-color: var(--lime);
+      height: 4px;
+    }
+
+    /* Poster Overlays (Exact Match 2027 Design) */
+    .ov-header {
       position: absolute;
-      top: 18px;
-      left: 16px;
-      right: 16px;
+      top: 16px;
+      left: 14px;
+      right: 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       pointer-events: none;
     }
-    .ov-top-row1 {
+    .ov-r1 {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
+      gap: 6px;
     }
-    .ov-left-group {
+    .ov-badge-grp {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
-    .ov-runlog-pill {
+    .ov-lime-tag {
       background: var(--lime);
-      color: #090B0E;
+      color: #080A0D;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: 19px;
+      font-size: 18px;
       line-height: 1;
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 7px;
       display: flex;
       align-items: center;
-      gap: 5px;
-      letter-spacing: 0.4px;
+      gap: 4px;
     }
-    .ov-dayof {
+    .ov-day-txt {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 8.5px;
       line-height: 1.25;
-      color: #FFFFFF;
-      font-weight: 600;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-    }
-    .ov-date-block {
-      text-align: right;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.2px;
-      line-height: 1.3;
-      color: #FFFFFF;
+      color: #FFF;
       font-weight: 600;
       text-shadow: 0 1px 4px rgba(0,0,0,0.7);
     }
-    .ov-top-row2 {
+    .ov-date-txt {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.6px;
+      line-height: 1.3;
+      color: #FFF;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.75);
+    }
+    .ov-r2 {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
-    .ov-glass-pill {
-      background: rgba(20, 25, 34, 0.56);
+    .ov-pill {
+      background: rgba(18, 23, 32, 0.56);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.2);
       border-radius: 8px;
-      padding: 6px 9px;
-      color: #FFF;
+      padding: 5px 8px;
     }
-    .ov-pill-title {
+    .ov-pill-h {
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 700;
-      font-size: 12px;
-      letter-spacing: 0.5px;
-      line-height: 1.1;
+      font-size: 11.5px;
+      letter-spacing: 0.4px;
+      color: #FFF;
     }
-    .ov-pill-sub {
+    .ov-pill-s {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 7.2px;
+      font-size: 7px;
       color: rgba(255,255,255,0.8);
-      margin-top: 2px;
+      margin-top: 1px;
     }
-    .ov-logo-corner {
+    .ov-logo {
       position: absolute;
-      top: 96px;
-      right: 16px;
-      max-height: 28px;
-      max-width: 90px;
+      top: 90px;
+      right: 14px;
+      max-height: 26px;
+      max-width: 85px;
       object-fit: contain;
       pointer-events: none;
-      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
       display: none;
+      filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
     }
 
-    /* Bottom Stat Card */
-    .ov-bottom-card {
+    /* Bottom Glass Stats Card */
+    .ov-card {
       position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 16px;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
       background: rgba(18, 22, 28, 0.72);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255,255,255,0.18);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 14px;
       overflow: hidden;
       pointer-events: none;
     }
-    .ov-accent-bar {
+    .ov-bar-blue {
       position: absolute;
       top: 0;
       right: 0;
       width: 44%;
-      height: 7px;
+      height: 6px;
       background: var(--blue);
-      clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
+      clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%);
     }
-    .ov-accent-lime {
+    .ov-bar-lime {
       position: absolute;
       top: 0;
       right: 36%;
       width: 14%;
-      height: 7px;
+      height: 6px;
       background: var(--lime);
       transform: skewX(-32deg);
     }
-    .ov-dist-section {
-      padding: 14px 16px 10px 16px;
-    }
-    .ov-dist-val {
+    .ov-dist-area { padding: 13px 14px 9px 14px; }
+    .ov-dist-num {
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: 62px;
+      font-size: 58px;
       line-height: 0.9;
-      color: #FFFFFF;
+      color: #FFF;
       letter-spacing: -1px;
     }
-    .ov-dist-unit {
+    .ov-dist-km {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 24px;
+      color: var(--lime);
+      margin-left: 3px;
+    }
+    .ov-dist-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: rgba(255,255,255,0.78);
+      margin-top: 4px;
+    }
+    .ov-line {
+      height: 1px;
+      background: rgba(255,255,255,0.16);
+      margin: 0 12px;
+    }
+    .ov-grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 9px 6px 11px 6px;
+    }
+    .ov-cell {
+      padding: 0 7px;
+      border-right: 1px solid rgba(255,255,255,0.14);
+    }
+    .ov-cell:last-child { border-right: none; }
+    .ov-mval {
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
       font-size: 26px;
-      color: var(--lime);
-      margin-left: 4px;
-    }
-    .ov-dist-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: rgba(255,255,255,0.78);
-      margin-top: 5px;
-      letter-spacing: 0.8px;
-    }
-    .ov-divider {
-      height: 1px;
-      background: rgba(255,255,255,0.16);
-      margin: 0 14px;
-    }
-    .ov-metrics-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 10px 8px 12px 8px;
-    }
-    .ov-metric-cell {
-      padding: 0 8px;
-      border-right: 1px solid rgba(255,255,255,0.14);
-    }
-    .ov-metric-cell:last-child { border-right: none; }
-    .ov-metric-val {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 28px;
       line-height: 1;
-      color: #FFFFFF;
+      color: #FFF;
     }
-    .ov-metric-val.hr { color: var(--lime); }
-    .ov-metric-unit {
-      font-size: 13px;
-      font-weight: 700;
-      margin-left: 2px;
-    }
-    .ov-metric-lbl {
+    .ov-mval.lime { color: var(--lime); }
+    .ov-munit { font-size: 12px; margin-left: 2px; }
+    .ov-mlbl {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 8px;
+      font-size: 7.5px;
       color: rgba(255,255,255,0.75);
-      margin-top: 4px;
-      letter-spacing: 0.4px;
+      margin-top: 3px;
     }
 
-    /* Controls Panel */
-    .card {
-      background: var(--panel);
+    /* Form Cards (iOS Optimized 16px Inputs) */
+    .section-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--lime);
+      border-radius: 18px;
+      padding: 16px;
       margin-bottom: 14px;
+    }
+    .sec-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 12px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    .field { margin-bottom: 12px; }
-    .field label {
+    .sec-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--lime);
+      letter-spacing: 0.2px;
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .inp-group { margin-bottom: 11px; }
+    .inp-group:last-child { margin-bottom: 0; }
+    .inp-group label {
       display: block;
       font-size: 12px;
       color: var(--muted);
       margin-bottom: 5px;
       font-weight: 500;
     }
-    .field input, .field select {
+    /* 16px prevents iOS Safari auto-zoom on focus */
+    .inp-group input {
       width: 100%;
-      background: var(--panel-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 14px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 16px;
       font-family: 'IBM Plex Sans Thai', sans-serif;
       outline: none;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
     }
-    .field input:focus { border-color: var(--lime); }
-    .field input.auto-field {
+    .inp-group input:focus {
+      border-color: var(--lime);
+      box-shadow: 0 0 0 3px rgba(212, 255, 0, 0.12);
+    }
+    .inp-group input.auto-pill {
       background: rgba(212, 255, 0, 0.08);
-      border-color: rgba(212, 255, 0, 0.35);
+      border-color: rgba(212, 255, 0, 0.3);
       color: var(--lime);
       font-family: 'JetBrains Mono', monospace;
-      font-weight: 600;
-    }
-
-    .hint-text {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: -6px;
-      margin-bottom: 10px;
-    }
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .slider-row input[type="range"] { flex: 1; accent-color: var(--lime); }
-
-    /* Buttons */
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn {
-      flex: 1;
-      min-width: 130px;
-      padding: 12px 16px;
-      border-radius: 10px;
       font-weight: 700;
       font-size: 14px;
+      text-align: center;
+    }
+
+    .helper-tip {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* Floating Bottom Action & Navigation Bar (Thumb Zone) */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(13, 17, 24, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(var(--safe-bottom) + 10px) 14px;
+    }
+    .dock-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .action-pair {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+    }
+    .cta-btn {
       border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: 0.15s;
+      transition: transform 0.12s;
     }
-    .btn-lime { background: var(--lime); color: #000; }
-    .btn-lime:hover { filter: brightness(0.92); }
-    .btn-blue { background: var(--blue); color: #FFF; }
-    .btn-blue:hover { filter: brightness(1.08); }
-    .btn-dark { background: var(--panel-2); color: #FFF; border: 1px solid var(--border); }
+    .cta-btn:active { transform: scale(0.96); }
+    .cta-blue { background: var(--blue); color: #FFF; }
+    .cta-lime {
+      background: var(--lime);
+      color: #090B0E;
+      box-shadow: 0 4px 18px var(--lime-glow);
+    }
+
+    .nav-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      cursor: pointer;
+    }
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFF;
+    }
 
     /* Dashboard */
     .hidden { display: none !important; }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .kpi-card {
-      background: var(--panel);
+    @media (min-width: 700px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi-box {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 14px;
     }
-    .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-val {
+    .kpi-lbl { font-size: 12px; color: var(--muted); }
+    .kpi-num {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 36px;
+      font-size: 32px;
       font-weight: 800;
-      color: #FFF;
-      margin-top: 4px;
+      margin-top: 2px;
     }
-    .kpi-val.lime { color: var(--lime); }
+    .kpi-num.lime { color: var(--lime); }
 
-    .chart-box {
+    .chart-wrap {
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      height: 160px;
-      padding: 16px 8px 4px 8px;
+      height: 140px;
+      padding: 12px 4px 2px 4px;
       overflow-x: auto;
     }
-    .bar-item {
+    .bar-col {
       flex: 1;
       min-width: 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
-    .bar-fill {
+    .bar-rect {
       width: 100%;
       background: linear-gradient(to top, var(--blue), var(--lime));
       border-radius: 6px 6px 2px 2px;
       min-height: 6px;
     }
-    .bar-lbl {
+    .bar-dt {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 9px;
       color: var(--muted);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
+    /* Mobile Run Cards List */
+    .run-list { display: flex; flex-direction: column; gap: 10px; }
+    .run-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-    th, td {
-      padding: 10px 8px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
+    .run-item-main { flex: 1; }
+    .run-item-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
     }
-    th { color: var(--muted); font-weight: 600; font-size: 12px; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    .run-item-dist {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--lime);
+      line-height: 1.1;
+      margin: 2px 0;
+    }
+    .run-item-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .run-item-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-    /* Modal */
-    .modal-backdrop {
+    /* Modal & Toast */
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 100;
       padding: 16px;
     }
-    .modal-box {
-      background: var(--panel);
+    .modal-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 20px;
       padding: 20px;
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
     }
     .toast {
       position: fixed;
-      bottom: 20px;
+      top: calc(var(--safe-top) + 64px);
       left: 50%;
       transform: translateX(-50%);
       background: var(--lime);
-      color: #000;
+      color: #090B0E;
       padding: 10px 18px;
       border-radius: 999px;
       font-weight: 700;
       font-size: 13px;
       z-index: 200;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation -->
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge">RUN LOG // 2027</span>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand-title">
+      <span class="brand-chip">RUN LOG</span>
+      <span class="brand-year">// 2027</span>
     </div>
-    <div class="nav-tabs">
-      <button class="tab-btn active" id="tabStudio" onclick="switchTab('studio')">สร้างภาพ 9:16</button>
-      <button class="tab-btn" id="tabDashboard" onclick="switchTab('dashboard')">สถิติ Supabase</button>
-      <button class="tab-btn" onclick="openSettings()" title="ตั้งค่า Supabase">
-        <span class="status-dot" id="sbDot"></span>ตั้งค่า
-      </button>
-    </div>
+    <button class="conn-pill" onclick="openSettings()">
+      <span class="dot" id="sbDot"></span>
+      <span id="sbText">ตั้งค่า DB</span>
+    </button>
   </header>
 
-  <main class="container">
-    <!-- TAB 1: STUDIO -->
-    <section id="viewStudio" class="studio-grid">
-      <!-- Left: 9:16 Poster Live Preview -->
-      <div class="preview-wrap">
-        <div class="poster-frame" id="posterFrame">
-          <img id="posterImg" class="poster-bg-img" alt="Run Photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='540' height='960'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%231e293b' offset='0'/%3E%3Cstop stop-color='%230f172a' offset='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23g)'/%3E%3Ctext x='50%25' y='48%25' fill='%2364748b' font-family='sans-serif' font-size='22' text-anchor='middle'%3E%E0%B8%AD%E0%B8%B1%E0%B8%9B%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%96%E0%B9%88%E0%B8%B2%E0%B8%A2%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B8%E0%B8%93%3C/text%3E%3C/svg%3E" />
-          <div class="poster-gradient-top"></div>
-          <div class="poster-gradient-bottom"></div>
+  <!-- Main Content -->
+  <main class="main-wrap" id="mainWrap">
 
-          <!-- Top Overlay -->
-          <div class="ov-top">
-            <div class="ov-top-row1">
-              <div class="ov-left-group">
-                <div class="ov-runlog-pill">
-                  <span>🏃</span>
-                  <span id="pvRunLog">RUN LOG // 001</span>
-                </div>
-                <div class="ov-dayof" id="pvDayOf">DAY 1<br>OF 365</div>
+    <!-- STUDIO VIEW -->
+    <div class="stage-col" id="studioStage">
+      <div class="poster-box" id="posterBox">
+        <img id="posterImg" class="poster-photo" alt="Running Photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='540' height='960'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%231e293b' offset='0'/%3E%3Cstop stop-color='%230b0f17' offset='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23g)'/%3E%3Ctext x='50%25' y='47%25' fill='%2394a3b8' font-family='sans-serif' font-size='22' text-anchor='middle'%3E%E0%B9%81%E0%B8%95%E0%B8%B0%E0%B8%9B%E0%B8%B8%E0%B9%88%E0%B8%A1%E0%B9%80%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%81%E0%B8%A3%E0%B8%B9%E0%B8%9B%E0%B8%96%E0%B9%88%E0%B8%B2%E0%B8%A2%3C/text%3E%3C/svg%3E" />
+        <div class="grad-top"></div>
+        <div class="grad-bottom"></div>
+
+        <!-- Top Badges -->
+        <div class="ov-header">
+          <div class="ov-r1">
+            <div class="ov-badge-grp">
+              <div class="ov-lime-tag">
+                <span>🏃</span>
+                <span id="pvRunLog">RUN LOG // 001</span>
               </div>
-              <div class="ov-date-block">
-                <div id="pvDateLine">24 DEC 2026 • THURSDAY</div>
-                <div id="pvLocation">NANG RONG • BURIRAM</div>
-              </div>
+              <div class="ov-day-txt" id="pvDayOf">DAY 1<br>OF 365</div>
             </div>
-
-            <div class="ov-top-row2">
-              <div class="ov-glass-pill">
-                <div class="ov-pill-title" id="pvSession">TODAY'S RUN • MORNING SESSION</div>
-                <div class="ov-pill-sub" id="pvCoords">14.6305° N • 102.7931° E</div>
-              </div>
-              <div class="ov-glass-pill" style="text-align:right;">
-                <div class="ov-pill-title" id="pvMonthBadge">RUN #1 • DEC</div>
-                <div class="ov-pill-sub" id="pvMonthSub">1ST RUN THIS MONTH</div>
-              </div>
+            <div class="ov-date-txt">
+              <div id="pvDateLine">24 DEC 2026 • THURSDAY</div>
+              <div id="pvLocation">NANG RONG • BURIRAM</div>
             </div>
           </div>
 
-          <!-- Optional GitHub Logo -->
-          <img id="pvLogo" class="ov-logo-corner" src="./assets/logo.png" onload="this.style.display='block'" onerror="this.style.display='none'" crossorigin="anonymous" />
-
-          <!-- Bottom Glassmorphism Stats Card -->
-          <div class="ov-bottom-card">
-            <div class="ov-accent-lime"></div>
-            <div class="ov-accent-bar"></div>
-            <div class="ov-dist-section">
-              <div>
-                <span class="ov-dist-val" id="pvDist">10.00</span>
-                <span class="ov-dist-unit">KM</span>
-              </div>
-              <div class="ov-dist-label">🏃 DISTANCE</div>
+          <div class="ov-r2">
+            <div class="ov-pill">
+              <div class="ov-pill-h" id="pvSession">TODAY'S RUN • MORNING SESSION</div>
+              <div class="ov-pill-s" id="pvCoords">14.6305° N • 102.7931° E</div>
             </div>
-            <div class="ov-divider"></div>
-            <div class="ov-metrics-row">
-              <div class="ov-metric-cell">
-                <div class="ov-metric-val" id="pvTime">1:15:00</div>
-                <div class="ov-metric-lbl">⏱ TIME</div>
-              </div>
-              <div class="ov-metric-cell">
-                <div class="ov-metric-val"><span id="pvPace">7:30</span><span class="ov-metric-unit">/KM</span></div>
-                <div class="ov-metric-lbl">⚡ AVG PACE</div>
-              </div>
-              <div class="ov-metric-cell">
-                <div class="ov-metric-val hr"><span id="pvHr">138</span><span class="ov-metric-unit">BPM</span></div>
-                <div class="ov-metric-lbl">♥ AVG HR</div>
-              </div>
+            <div class="ov-pill" style="text-align:right;">
+              <div class="ov-pill-h" id="pvMonthBadge">RUN #1 • DEC</div>
+              <div class="ov-pill-s" id="pvMonthSub">1ST RUN THIS MONTH</div>
             </div>
           </div>
         </div>
 
-        <!-- Photo Controls -->
-        <div class="card" style="width:100%; max-width:360px; padding:12px;">
-          <input type="file" id="photoUpload" accept="image/*" style="display:none;" />
-          <div class="btn-row">
-            <button class="btn btn-dark" onclick="document.getElementById('photoUpload').click()">📷 เลือกรูปภาพ</button>
-            <button class="btn btn-dark" onclick="resetPhotoTransform()">↺ รีเซ็ตตำแหน่ง</button>
+        <!-- Logo from GitHub assets/logo.png -->
+        <img id="pvLogo" class="ov-logo" src="./assets/logo.png" onload="this.style.display='block'" onerror="this.style.display='none'" crossorigin="anonymous" />
+
+        <!-- Bottom Glass Card -->
+        <div class="ov-card">
+          <div class="ov-bar-lime"></div>
+          <div class="ov-bar-blue"></div>
+          <div class="ov-dist-area">
+            <div>
+              <span class="ov-dist-num" id="pvDist">10.00</span>
+              <span class="ov-dist-km">KM</span>
+            </div>
+            <div class="ov-dist-sub">🏃 DISTANCE</div>
           </div>
-          <div class="slider-row">
-            <span style="font-size:12px; color:var(--muted);">ซูมภาพ</span>
-            <input type="range" id="zoomRange" min="0.5" max="3" step="0.02" value="1" />
+          <div class="ov-line"></div>
+          <div class="ov-grid3">
+            <div class="ov-cell">
+              <div class="ov-mval" id="pvTime">1:15:00</div>
+              <div class="ov-mlbl">⏱ TIME</div>
+            </div>
+            <div class="ov-cell">
+              <div class="ov-mval"><span id="pvPace">7:30</span><span class="ov-munit">/KM</span></div>
+              <div class="ov-mlbl">⚡ AVG PACE</div>
+            </div>
+            <div class="ov-cell">
+              <div class="ov-mval lime"><span id="pvHr">138</span><span class="ov-munit">BPM</span></div>
+              <div class="ov-mlbl">♥ AVG HR</div>
+            </div>
           </div>
-          <div style="font-size:11px; color:var(--muted); text-align:center; margin-top:4px;">ลากบนภาพเพื่อขยับจัดเฟรมได้</div>
         </div>
       </div>
 
-      <!-- Right: Input Form -->
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <span>ข้อมูลวันที่และรอบการวิ่ง (Auto-fill จาก Supabase)</span>
-            <button class="tab-btn" onclick="refreshAutoCounters()" style="font-size:11px; padding:4px 10px;">↻ คำนวณใหม่</button>
+      <!-- Photo Framing Controls -->
+      <div class="photo-toolbar">
+        <input type="file" id="photoUpload" accept="image/*" style="display:none;" />
+        <button class="mini-btn lime" onclick="document.getElementById('photoUpload').click()">📷 เลือกรูป</button>
+        <input type="range" id="zoomRange" class="zoom-slider" min="0.5" max="3" step="0.02" value="1" />
+        <button class="mini-btn" onclick="resetTransform()">รีเซ็ต</button>
+      </div>
+    </div>
+
+    <!-- STUDIO FORM COLUMN -->
+    <div id="studioFormCol">
+      <!-- Auto Date & Counters -->
+      <div class="section-card">
+        <div class="sec-head">
+          <span class="sec-title">วันที่ & รอบการวิ่ง (Auto-fill)</span>
+          <button class="mini-btn" onclick="refreshAutoCounters()">↻ ซิงค์เลขรอบ</button>
+        </div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <div class="inp-group">
+            <label>วันที่วิ่ง</label>
+            <input type="date" id="inputDate" />
           </div>
-          <div class="grid-2">
-            <div class="field">
-              <label>วันที่วิ่ง (Date)</label>
-              <input type="date" id="inputDate" />
-            </div>
-            <div class="field">
-              <label>Run Log (อัตโนมัติ)</label>
-              <input type="text" id="inputRunLog" class="auto-field" readonly />
-            </div>
-          </div>
-          <div class="grid-3">
-            <div class="field">
-              <label>Day of 365</label>
-              <input type="text" id="inputDayOf" class="auto-field" readonly />
-            </div>
-            <div class="field">
-              <label>Run # ของเดือน</label>
-              <input type="text" id="inputMonthRun" class="auto-field" readonly />
-            </div>
-            <div class="field">
-              <label>ตัวย่อเดือน</label>
-              <input type="text" id="inputMonthAbbr" class="auto-field" readonly />
-            </div>
+          <div class="inp-group">
+            <label>Run Log</label>
+            <input type="text" id="inputRunLog" class="auto-pill" readonly />
           </div>
         </div>
-
-        <div class="card">
-          <div class="card-title">สถิติการวิ่ง (เวลา ↔ เพซ คำนวณอัตโนมัติ)</div>
-          <div class="grid-2">
-            <div class="field">
-              <label>ระยะทาง (KM)</label>
-              <input type="number" id="inputDistance" step="0.01" min="0.01" value="10.00" placeholder="เช่น 10.24" />
-            </div>
-            <div class="field">
-              <label>Avg HR (BPM)</label>
-              <input type="number" id="inputHr" min="40" max="230" value="138" placeholder="เช่น 148" />
-            </div>
+        <div class="row-3">
+          <div class="inp-group">
+            <label>Day of 365</label>
+            <input type="text" id="inputDayOf" class="auto-pill" readonly />
           </div>
-          <div class="grid-2">
-            <div class="field">
-              <label>เวลา (MM:SS หรือ H:MM:SS)</label>
-              <input type="text" id="inputTime" value="1:15:00" placeholder="เช่น 54:12 หรือ 1:15:00" />
-            </div>
-            <div class="field">
-              <label>Avg Pace (M:SS /KM)</label>
-              <input type="text" id="inputPace" value="7:30" placeholder="เช่น 5:32 หรือ 7:30" />
-            </div>
+          <div class="inp-group">
+            <label>Run # เดือน</label>
+            <input type="text" id="inputMonthRun" class="auto-pill" readonly />
           </div>
-          <div class="hint-text">💡 พิมพ์ <b>เวลา</b> หรือ <b>เพซ</b> ช่องใดช่องหนึ่ง ระบบจะคำนวณอีกช่องให้สัมพันธ์กับระยะทางอัตโนมัติ</div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">รายละเอียดเพิ่มเติมบนภาพ</div>
-          <div class="grid-2">
-            <div class="field">
-              <label>Session Label</label>
-              <input type="text" id="inputSession" value="MORNING SESSION" />
-            </div>
-            <div class="field">
-              <label>สถานที่ (Location)</label>
-              <input type="text" id="inputLocation" value="NANG RONG • BURIRAM" />
-            </div>
-          </div>
-          <div class="field">
-            <label>พิกัด / ข้อความย่อย</label>
-            <input type="text" id="inputCoords" value="14.6305° N • 102.7931° E" />
-          </div>
-
-          <div class="btn-row" style="margin-top:16px;">
-            <button class="btn btn-blue" onclick="saveRunToSupabase()">💾 บันทึกสถิติลง Supabase</button>
-            <button class="btn btn-lime" onclick="exportPosterPNG()">⬇ ดาวน์โหลดภาพ 9:16 (PNG)</button>
+          <div class="inp-group">
+            <label>เดือน</label>
+            <input type="text" id="inputMonthAbbr" class="auto-pill" readonly />
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- TAB 2: DASHBOARD -->
-    <section id="viewDashboard" class="hidden">
+      <!-- Running Stats -->
+      <div class="section-card">
+        <div class="sec-head">
+          <span class="sec-title">สถิติการวิ่ง (คำนวณ เวลา ↔ เพซ อัตโนมัติ)</span>
+        </div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <div class="inp-group">
+            <label>ระยะทาง (KM)</label>
+            <input type="number" id="inputDistance" inputmode="decimal" step="0.01" value="10.00" />
+          </div>
+          <div class="inp-group">
+            <label>Avg HR (BPM)</label>
+            <input type="number" id="inputHr" inputmode="numeric" value="138" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="inp-group">
+            <label>เวลา (MM:SS / H:MM:SS)</label>
+            <input type="text" id="inputTime" value="1:15:00" placeholder="54:12" />
+          </div>
+          <div class="inp-group">
+            <label>Avg Pace (/KM)</label>
+            <input type="text" id="inputPace" value="7:30" placeholder="5:32" />
+          </div>
+        </div>
+        <div class="helper-tip">
+          ใส่ค่า <b>เวลา</b> หรือ <b>เพซ</b> เพียงช่องเดียว ระบบจะคำนวณอีกช่องให้สัมพันธ์กับระยะทางอัตโนมัติ
+        </div>
+      </div>
+
+      <!-- Location & Session -->
+      <div class="section-card">
+        <div class="sec-head">
+          <span class="sec-title">สถานที่ & ช่วงเวลา</span>
+        </div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <div class="inp-group">
+            <label>Session</label>
+            <input type="text" id="inputSession" value="MORNING SESSION" />
+          </div>
+          <div class="inp-group">
+            <label>สถานที่</label>
+            <input type="text" id="inputLocation" value="NANG RONG • BURIRAM" />
+          </div>
+        </div>
+        <div class="inp-group">
+          <label>พิกัด / เส้นทาง</label>
+          <input type="text" id="inputCoords" value="14.6305° N • 102.7931° E" />
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboardView" class="hidden">
       <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">ระยะทางสะสมทั้งหมด</div>
-          <div class="kpi-val lime" id="kpiDist">0.00 KM</div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">ระยะทางสะสม</div>
+          <div class="kpi-num lime" id="kpiDist">0.00 KM</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">จำนวนครั้งที่วิ่ง</div>
-          <div class="kpi-val" id="kpiCount">0</div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">จำนวนครั้งที่วิ่ง</div>
+          <div class="kpi-num" id="kpiCount">0</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">เวลารวมทั้งหมด</div>
-          <div class="kpi-val" id="kpiTime">0:00:00</div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">เวลารวม</div>
+          <div class="kpi-num" id="kpiTime">0:00:00</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">เพซเฉลี่ยรวม</div>
-          <div class="kpi-val" id="kpiPace">0:00 /KM</div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">เพซเฉลี่ย</div>
+          <div class="kpi-num" id="kpiPace">0:00</div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">กราฟระยะทางล่าสุด (KM)</div>
-        <div class="chart-box" id="chartBox"></div>
+      <div class="section-card">
+        <div class="sec-head">
+          <span class="sec-title">กราฟระยะทางล่าสุด (KM)</span>
+          <button class="mini-btn" onclick="loadDashboard()">↻ อัปเดต</button>
+        </div>
+        <div class="chart-wrap" id="chartWrap"></div>
       </div>
 
-      <div class="card" style="overflow-x:auto;">
-        <div class="card-title">
-          <span>ประวัติการวิ่งทั้งหมด</span>
-          <button class="tab-btn" onclick="loadDashboard()">↻ รีเฟรช</button>
+      <div class="section-card">
+        <div class="sec-head">
+          <span class="sec-title">ประวัติการวิ่ง (Supabase)</span>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>วันที่</th>
-              <th>Run #</th>
-              <th>ระยะทาง</th>
-              <th>เวลา</th>
-              <th>เพซ</th>
-              <th>Avg HR</th>
-              <th>จัดการ</th>
-            </tr>
-          </thead>
-          <tbody id="runsTableBody">
-            <tr><td colspan="7" style="text-align:center; color:var(--muted);">ยังไม่มีข้อมูล</td></tr>
-          </tbody>
-        </table>
+        <div class="run-list" id="runList">
+          <div style="text-align:center; color:var(--muted); padding:16px; font-size:13px;">ยังไม่มีข้อมูล</div>
+        </div>
       </div>
-    </section>
+    </div>
   </main>
 
+  <!-- Floating Bottom Thumb-Zone Dock -->
+  <nav class="bottom-dock">
+    <div class="dock-inner">
+      <div class="action-pair" id="studioActions">
+        <button class="cta-btn cta-blue" onclick="saveRunToSupabase()">💾 บันทึกสถิติ</button>
+        <button class="cta-btn cta-lime" onclick="exportOrSharePNG()">📤 สร้างภาพ / แชร์</button>
+      </div>
+      <div class="nav-pills">
+        <button class="nav-item active" id="navStudio" onclick="switchView('studio')">🎨 สตูดิโอ 9:16</button>
+        <button class="nav-item" id="navDash" onclick="switchView('dashboard')">📊 สถิติทั้งหมด</button>
+      </div>
+    </div>
+  </nav>
+
   <!-- Settings Modal -->
-  <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <h3 style="margin-bottom:12px; color:var(--lime);">เชื่อมต่อ Supabase</h3>
-      <div class="field">
-        <label>Supabase Project URL</label>
-        <input type="text" id="cfgUrl" placeholder="https://xxxxxx.supabase.co" />
+  <div id="settingsModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="color:var(--lime); margin-bottom:12px; font-size:17px;">เชื่อมต่อ Supabase</h3>
+      <div class="inp-group" style="margin-bottom:10px;">
+        <label>Project URL</label>
+        <input type="url" id="cfgUrl" placeholder="https://xxxxxx.supabase.co" />
       </div>
-      <div class="field">
-        <label>Supabase Anon Key</label>
-        <input type="text" id="cfgKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+      <div class="inp-group" style="margin-bottom:14px;">
+        <label>Anon Public Key</label>
+        <input type="text" id="cfgKey" placeholder="eyJhbGciOiJIUzI1NiIs..." />
       </div>
-      <div class="btn-row" style="margin-top:16px;">
-        <button class="btn btn-dark" onclick="closeSettings()">ยกเลิก</button>
-        <button class="btn btn-lime" onclick="saveSettings()">บันทึกการเชื่อมต่อ</button>
+      <div class="row-2">
+        <button class="cta-btn" style="background:var(--surface-2); color:#FFF;" onclick="closeSettings()">ยกเลิก</button>
+        <button class="cta-btn cta-lime" onclick="saveSettings()">บันทึก</button>
       </div>
     </div>
   </div>
 
-  <!-- Hidden Export Canvas -->
+  <!-- Export Canvas 1080x1920 -->
   <canvas id="exportCanvas" width="1080" height="1920" style="display:none;"></canvas>
 
   <script>
     // =====================================================
-    // 1. SUPABASE CONFIG (สามารถใส่ค่าคงที่ตรงนี้ได้เลย)
+    // 1. SUPABASE CONFIG (สามารถฝังค่าตรงนี้ได้เลย)
     // =====================================================
-    const DEFAULT_SUPABASE_URL = '';
-    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const DEFAULT_SUPABASE_URL = 'https://odfxeieellydqnuwispu.supabase.co/rest/v1/';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_1Hc6JvLigworUMxyqKlwTg_30nIrVxF';
 
     let supabaseClient = null;
     let allRuns = [];
-    let lastEdited = 'time'; // 'time' หรือ 'pace'
-    let imgState = { x: 0, y: 0, scale: 1, dragging: false, startX: 0, startY: 0 };
+    let lastEdited = 'time';
     let currentMeta = null;
+
+    // Photo Touch / Pinch State
+    let imgState = { x: 0, y: 0, scale: 1 };
+    let pointers = new Map();
+    let prevDist = null;
+    let prevCenter = null;
 
     function initSupabase() {
       const url = localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL;
       const key = localStorage.getItem('sb_key') || DEFAULT_SUPABASE_ANON_KEY;
       const dot = document.getElementById('sbDot');
+      const txt = document.getElementById('sbText');
 
       if (url && key && window.supabase) {
         try {
           supabaseClient = window.supabase.createClient(url, key);
-          dot.classList.add('online');
+          dot.classList.add('ok');
+          txt.textContent = 'ออนไลน์';
           return true;
-        } catch (e) {
-          console.error(e);
-        }
+        } catch (e) { console.error(e); }
       }
-      dot.classList.remove('online');
+      dot.classList.remove('ok');
+      txt.textContent = 'ตั้งค่า DB';
       return false;
     }
 
@@ -830,20 +973,18 @@
       document.getElementById('settingsModal').classList.add('hidden');
     }
     async function saveSettings() {
-      const url = document.getElementById('cfgUrl').value.trim();
-      const key = document.getElementById('cfgKey').value.trim();
-      localStorage.setItem('sb_url', url);
-      localStorage.setItem('sb_key', key);
+      localStorage.setItem('sb_url', document.getElementById('cfgUrl').value.trim());
+      localStorage.setItem('sb_key', document.getElementById('cfgKey').value.trim());
       closeSettings();
       if (initSupabase()) {
-        showToast('เชื่อมต่อ Supabase สำเร็จ');
+        toast('✅ เชื่อมต่อ Supabase แล้ว');
         await refreshAutoCounters();
         await loadDashboard();
       }
     }
 
     // =====================================================
-    // 2. DATE, DAY OF 365 & AUTO-FILL LOGIC
+    // 2. AUTO-FILL DATE & RUN COUNTERS
     // =====================================================
     function getOrdinal(n) {
       const s = ["TH", "ST", "ND", "RD"];
@@ -860,102 +1001,100 @@
       const totalDays = isLeap ? 366 : 365;
       const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
       const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
-      const monthIdx = d.getMonth();
-      const monthAbbr = months[monthIdx];
-      const weekday = days[d.getDay()];
+      const mIdx = d.getMonth();
+      const monthAbbr = months[mIdx];
 
       return {
-        runDate: `${year}-${String(monthIdx + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,
+        runDate: `${year}-${String(mIdx + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,
         dayOfYear,
         totalDays,
         year,
-        monthIdx,
+        mIdx,
         monthAbbr,
-        displayDate: `${d.getDate()} ${monthAbbr} ${year} • ${weekday}`
+        displayDate: `${d.getDate()} ${monthAbbr} ${year} • ${days[d.getDay()]}`
       };
     }
 
     async function refreshAutoCounters() {
-      const dateInput = document.getElementById('inputDate');
-      const meta = getDateMeta(dateInput.value);
+      const meta = getDateMeta(document.getElementById('inputDate').value);
       let yearRunNo = 1;
       let monthRunNo = 1;
 
       if (supabaseClient) {
-        const yearStart = `${meta.year}-01-01`;
-        const monthStart = `${meta.year}-${String(meta.monthIdx + 1).padStart(2,'0')}-01`;
-        const nextM = new Date(meta.year, meta.monthIdx + 1, 1);
-        const monthEnd = `${nextM.getFullYear()}-${String(nextM.getMonth() + 1).padStart(2,'0')}-01`;
+        const yStart = `${meta.year}-01-01`;
+        const mStart = `${meta.year}-${String(meta.mIdx + 1).padStart(2,'0')}-01`;
+        const nextM = new Date(meta.year, meta.mIdx + 1, 1);
+        const mEnd = `${nextM.getFullYear()}-${String(nextM.getMonth() + 1).padStart(2,'0')}-01`;
 
-        const [{ count: yCount }, { count: mCount }] = await Promise.all([
+        const [{ count: yc }, { count: mc }] = await Promise.all([
           supabaseClient.from('run_logs').select('*', { count: 'exact', head: true })
-            .gte('run_date', yearStart).lte('run_date', meta.runDate),
+            .gte('run_date', yStart).lte('run_date', meta.runDate),
           supabaseClient.from('run_logs').select('*', { count: 'exact', head: true })
-            .gte('run_date', monthStart).lt('run_date', monthEnd)
+            .gte('run_date', mStart).lt('run_date', mEnd)
         ]);
-        yearRunNo = (yCount || 0) + 1;
-        monthRunNo = (mCount || 0) + 1;
+        yearRunNo = (yc || 0) + 1;
+        monthRunNo = (mc || 0) + 1;
       }
 
-      const runLogFormatted = String(yearRunNo).padStart(3, '0');
-      currentMeta = { ...meta, yearRunNo, runLogFormatted, monthRunNo };
+      const runLogStr = String(yearRunNo).padStart(3, '0');
+      currentMeta = { ...meta, runLogStr, monthRunNo };
 
-      document.getElementById('inputRunLog').value = runLogFormatted;
-      document.getElementById('inputDayOf').value = `DAY ${meta.dayOfYear} OF ${meta.totalDays}`;
+      document.getElementById('inputRunLog').value = runLogStr;
+      document.getElementById('inputDayOf').value = `${meta.dayOfYear}/${meta.totalDays}`;
       document.getElementById('inputMonthRun').value = `#${monthRunNo}`;
       document.getElementById('inputMonthAbbr').value = meta.monthAbbr;
 
-      updatePosterPreview();
+      updatePreview();
     }
 
     // =====================================================
-    // 3. BIDIRECTIONAL TIME <-> PACE CALCULATOR
+    // 3. BIDIRECTIONAL TIME <-> PACE SYNC
     // =====================================================
-    function parseTimeToSec(str) {
+    function parseTimeSec(str) {
       if (!str) return 0;
-      const parts = str.trim().split(':').map(Number);
-      if (parts.some(isNaN)) return 0;
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      const p = str.trim().split(':').map(Number);
+      if (p.some(isNaN)) return 0;
+      if (p.length === 2) return p[0] * 60 + p[1];
+      if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
       return 0;
     }
 
-    function formatSec(totalSec) {
-      totalSec = Math.max(0, Math.round(totalSec));
-      const h = Math.floor(totalSec / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      const s = totalSec % 60;
+    function fmtSec(sec) {
+      sec = Math.max(0, Math.round(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
       if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
       return `${m}:${String(s).padStart(2,'0')}`;
     }
 
-    function syncStats(source) {
+    function syncStats(src) {
       const dist = parseFloat(document.getElementById('inputDistance').value);
       const timeEl = document.getElementById('inputTime');
       const paceEl = document.getElementById('inputPace');
 
-      if (source === 'time') lastEdited = 'time';
-      if (source === 'pace') lastEdited = 'pace';
+      if (src === 'time') lastEdited = 'time';
+      if (src === 'pace') lastEdited = 'pace';
 
       if (dist > 0) {
         if (lastEdited === 'time') {
-          const tSec = parseTimeToSec(timeEl.value);
-          if (tSec > 0) paceEl.value = formatSec(tSec / dist);
+          const ts = parseTimeSec(timeEl.value);
+          if (ts > 0) paceEl.value = fmtSec(ts / dist);
         } else {
-          const pSec = parseTimeToSec(paceEl.value);
-          if (pSec > 0) timeEl.value = formatSec(pSec * dist);
+          const ps = parseTimeSec(paceEl.value);
+          if (ps > 0) timeEl.value = fmtSec(ps * dist);
         }
       }
-      updatePosterPreview();
+      updatePreview();
     }
 
     // =====================================================
-    // 4. UPDATE LIVE PREVIEW
+    // 4. UPDATE PREVIEW
     // =====================================================
-    function updatePosterPreview() {
+    function updatePreview() {
       const meta = currentMeta || getDateMeta(document.getElementById('inputDate').value);
       const runLog = document.getElementById('inputRunLog').value || '001';
-      const monthRun = parseInt((document.getElementById('inputMonthRun').value || '1').replace('#',''), 10) || 1;
+      const mRun = parseInt((document.getElementById('inputMonthRun').value || '1').replace('#',''), 10) || 1;
       const dist = parseFloat(document.getElementById('inputDistance').value || 0).toFixed(2);
       const time = document.getElementById('inputTime').value || '0:00';
       const pace = document.getElementById('inputPace').value || '0:00';
@@ -970,8 +1109,8 @@
       document.getElementById('pvLocation').textContent = loc;
       document.getElementById('pvSession').textContent = `TODAY'S RUN • ${session}`;
       document.getElementById('pvCoords').textContent = coords;
-      document.getElementById('pvMonthBadge').textContent = `RUN #${monthRun} • ${meta.monthAbbr}`;
-      document.getElementById('pvMonthSub').textContent = `${getOrdinal(monthRun)} RUN THIS MONTH`;
+      document.getElementById('pvMonthBadge').textContent = `RUN #${mRun} • ${meta.monthAbbr}`;
+      document.getElementById('pvMonthSub').textContent = `${getOrdinal(mRun)} RUN THIS MONTH`;
 
       document.getElementById('pvDist').textContent = dist;
       document.getElementById('pvTime').textContent = time;
@@ -980,90 +1119,120 @@
     }
 
     // =====================================================
-    // 5. PHOTO UPLOAD, DRAG & ZOOM
+    // 5. TOUCH PINCH-TO-ZOOM & DRAG FRAMING
     // =====================================================
+    const posterBox = document.getElementById('posterBox');
     const posterImg = document.getElementById('posterImg');
-    const posterFrame = document.getElementById('posterFrame');
     const zoomRange = document.getElementById('zoomRange');
 
     document.getElementById('photoUpload').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
         posterImg.src = ev.target.result;
-        resetPhotoTransform();
+        resetTransform();
       };
-      reader.readAsDataURL(file);
+      r.readAsDataURL(f);
     });
 
-    function applyTransform() {
+    function renderTransform() {
       posterImg.style.transform = `translate(calc(-50% + ${imgState.x}px), calc(-50% + ${imgState.y}px)) scale(${imgState.scale})`;
+      zoomRange.value = imgState.scale;
     }
-    function resetPhotoTransform() {
-      imgState.x = 0; imgState.y = 0; imgState.scale = 1;
-      zoomRange.value = 1;
-      applyTransform();
+    function resetTransform() {
+      imgState = { x: 0, y: 0, scale: 1 };
+      renderTransform();
     }
     zoomRange.addEventListener('input', (e) => {
       imgState.scale = parseFloat(e.target.value);
-      applyTransform();
+      renderTransform();
     });
 
-    posterFrame.addEventListener('pointerdown', (e) => {
-      imgState.dragging = true;
-      imgState.startX = e.clientX - imgState.x;
-      imgState.startY = e.clientY - imgState.y;
-      posterFrame.setPointerCapture(e.pointerId);
+    posterBox.addEventListener('pointerdown', (e) => {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      posterBox.setPointerCapture(e.pointerId);
+      if (pointers.size === 1) {
+        prevCenter = { x: e.clientX, y: e.clientY };
+      } else if (pointers.size === 2) {
+        const pts = [...pointers.values()];
+        prevDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
     });
-    posterFrame.addEventListener('pointermove', (e) => {
-      if (!imgState.dragging) return;
-      imgState.x = e.clientX - imgState.startX;
-      imgState.y = e.clientY - imgState.startY;
-      applyTransform();
+
+    posterBox.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 1 && prevCenter) {
+        imgState.x += e.clientX - prevCenter.x;
+        imgState.y += e.clientY - prevCenter.y;
+        prevCenter = { x: e.clientX, y: e.clientY };
+        renderTransform();
+      } else if (pointers.size === 2) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (prevDist) {
+          const factor = dist / prevDist;
+          imgState.scale = Math.min(3.5, Math.max(0.5, imgState.scale * factor));
+          renderTransform();
+        }
+        prevDist = dist;
+      }
     });
-    posterFrame.addEventListener('pointerup', () => imgState.dragging = false);
+
+    function clearPointer(e) {
+      pointers.delete(e.pointerId);
+      prevDist = null;
+      if (pointers.size === 1) {
+        const pt = [...pointers.values()][0];
+        prevCenter = { x: pt.x, y: pt.y };
+      } else {
+        prevCenter = null;
+      }
+    }
+    posterBox.addEventListener('pointerup', clearPointer);
+    posterBox.addEventListener('pointercancel', clearPointer);
 
     // =====================================================
-    // 6. SAVE & LOAD SUPABASE
+    // 6. SUPABASE SAVE & DASHBOARD
     // =====================================================
     async function saveRunToSupabase() {
       if (!supabaseClient) {
         openSettings();
-        showToast('กรุณาตั้งค่า Supabase ก่อนบันทึก');
+        toast('กรุณาตั้งค่า Supabase ก่อน');
         return;
       }
       const meta = currentMeta || getDateMeta(document.getElementById('inputDate').value);
       const dist = parseFloat(document.getElementById('inputDistance').value);
-      const timeSec = parseTimeToSec(document.getElementById('inputTime').value);
-      const paceSec = parseTimeToSec(document.getElementById('inputPace').value);
+      const tSec = parseTimeSec(document.getElementById('inputTime').value);
+      const pSec = parseTimeSec(document.getElementById('inputPace').value);
       const hr = parseInt(document.getElementById('inputHr').value, 10) || null;
-      const monthRun = parseInt((document.getElementById('inputMonthRun').value || '1').replace('#',''), 10) || 1;
+      const mRun = parseInt((document.getElementById('inputMonthRun').value || '1').replace('#',''), 10) || 1;
 
-      if (!dist || dist <= 0 || !timeSec) {
-        showToast('กรุณากรอกระยะทางและเวลาให้ถูกต้อง');
+      if (!dist || !tSec) {
+        toast('กรุณากรอกระยะทางและเวลา');
         return;
       }
 
-      const payload = {
+      const { error } = await supabaseClient.from('run_logs').insert([{
         run_date: meta.runDate,
         day_of_year: meta.dayOfYear,
-        run_number_month: monthRun,
+        run_number_month: mRun,
         session_label: document.getElementById('inputSession').value.trim(),
         location: document.getElementById('inputLocation').value.trim(),
         coordinates: document.getElementById('inputCoords').value.trim(),
         distance_km: dist,
-        duration_sec: timeSec,
-        avg_pace_sec: paceSec,
+        duration_sec: tSec,
+        avg_pace_sec: pSec,
         avg_hr: hr
-      };
+      }]);
 
-      const { error } = await supabaseClient.from('run_logs').insert([payload]);
       if (error) {
         alert('บันทึกไม่สำเร็จ: ' + error.message);
         return;
       }
-      showToast('✅ บันทึกสถิติลง Supabase แล้ว');
+      toast('✅ บันทึกสถิติเรียบร้อย');
       await refreshAutoCounters();
       await loadDashboard();
     }
@@ -1074,7 +1243,7 @@
         .from('run_logs')
         .select('*')
         .order('run_date', { ascending: false });
-      if (error) { console.error(error); return; }
+      if (error) return;
 
       allRuns = data || [];
       let totalDist = 0, totalSec = 0;
@@ -1085,51 +1254,52 @@
 
       document.getElementById('kpiDist').textContent = `${totalDist.toFixed(2)} KM`;
       document.getElementById('kpiCount').textContent = allRuns.length;
-      document.getElementById('kpiTime').textContent = formatSec(totalSec);
-      document.getElementById('kpiPace').textContent = totalDist > 0 ? `${formatSec(totalSec / totalDist)} /KM` : '0:00 /KM';
+      document.getElementById('kpiTime').textContent = fmtSec(totalSec);
+      document.getElementById('kpiPace').textContent = totalDist > 0 ? `${fmtSec(totalSec / totalDist)} /KM` : '0:00';
 
-      // Chart (last 12 runs)
-      const chartRuns = [...allRuns].slice(0, 12).reverse();
-      const maxD = Math.max(...chartRuns.map(r => Number(r.distance_km)), 1);
-      document.getElementById('chartBox').innerHTML = chartRuns.map(r => {
-        const h = Math.max(8, (Number(r.distance_km) / maxD) * 120);
-        const lbl = r.run_date.slice(5);
-        return `<div class="bar-item">
+      // Bar Chart
+      const recent = [...allRuns].slice(0, 10).reverse();
+      const maxD = Math.max(...recent.map(r => Number(r.distance_km)), 1);
+      document.getElementById('chartWrap').innerHTML = recent.map(r => {
+        const h = Math.max(8, (Number(r.distance_km) / maxD) * 105);
+        return `<div class="bar-col">
           <div style="font-size:10px; color:var(--lime); font-weight:700;">${Number(r.distance_km).toFixed(1)}</div>
-          <div class="bar-fill" style="height:${h}px;"></div>
-          <div class="bar-lbl">${lbl}</div>
+          <div class="bar-rect" style="height:${h}px;"></div>
+          <div class="bar-dt">${r.run_date.slice(5)}</div>
         </div>`;
       }).join('');
 
-      // Table
-      const tbody = document.getElementById('runsTableBody');
+      // Mobile Cards List
+      const listEl = document.getElementById('runList');
       if (!allRuns.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">ยังไม่มีข้อมูลการวิ่ง</td></tr>';
+        listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:16px;">ยังไม่มีประวัติการวิ่ง</div>';
         return;
       }
-      tbody.innerHTML = allRuns.map(r => `
-        <tr>
-          <td class="mono">${r.run_date}</td>
-          <td class="mono">#${r.run_number_month}</td>
-          <td class="mono" style="color:var(--lime); font-weight:700;">${Number(r.distance_km).toFixed(2)} KM</td>
-          <td class="mono">${formatSec(r.duration_sec)}</td>
-          <td class="mono">${formatSec(r.avg_pace_sec)} /KM</td>
-          <td class="mono">${r.avg_hr || '—'}</td>
-          <td>
-            <button class="tab-btn" style="padding:4px 8px; font-size:11px;" onclick="loadRunToEditor('${r.id}')">โหลด</button>
-            <button class="tab-btn" style="padding:4px 8px; font-size:11px; color:#F87171;" onclick="deleteRun('${r.id}')">ลบ</button>
-          </td>
-        </tr>
+      listEl.innerHTML = allRuns.map(r => `
+        <div class="run-item">
+          <div class="run-item-main">
+            <div class="run-item-top">
+              <span>${r.run_date}</span>
+              <span>• RUN #${r.run_number_month}</span>
+            </div>
+            <div class="run-item-dist">${Number(r.distance_km).toFixed(2)} KM</div>
+            <div class="run-item-meta">⏱ ${fmtSec(r.duration_sec)} &nbsp;|&nbsp; ⚡ ${fmtSec(r.avg_pace_sec)}/KM &nbsp;|&nbsp; ♥ ${r.avg_hr || '—'}</div>
+          </div>
+          <div class="run-item-btns">
+            <button class="mini-btn lime" onclick="loadToStudio('${r.id}')">สร้างภาพ</button>
+            <button class="mini-btn" style="color:#F87171;" onclick="deleteRun('${r.id}')">ลบ</button>
+          </div>
+        </div>
       `).join('');
     }
 
-    function loadRunToEditor(id) {
+    function loadToStudio(id) {
       const r = allRuns.find(x => x.id === id);
       if (!r) return;
       document.getElementById('inputDate').value = r.run_date;
       document.getElementById('inputDistance').value = Number(r.distance_km).toFixed(2);
-      document.getElementById('inputTime').value = formatSec(r.duration_sec);
-      document.getElementById('inputPace').value = formatSec(r.avg_pace_sec);
+      document.getElementById('inputTime').value = fmtSec(r.duration_sec);
+      document.getElementById('inputPace').value = fmtSec(r.avg_pace_sec);
       document.getElementById('inputHr').value = r.avg_hr || '';
       document.getElementById('inputSession').value = r.session_label || '';
       document.getElementById('inputLocation').value = r.location || '';
@@ -1137,23 +1307,23 @@
       document.getElementById('inputMonthRun').value = `#${r.run_number_month}`;
       const meta = getDateMeta(r.run_date);
       currentMeta = { ...meta, monthRunNo: r.run_number_month };
-      document.getElementById('inputDayOf').value = `DAY ${r.day_of_year} OF ${meta.totalDays}`;
+      document.getElementById('inputDayOf').value = `${r.day_of_year}/${meta.totalDays}`;
       document.getElementById('inputMonthAbbr').value = meta.monthAbbr;
-      switchTab('studio');
-      updatePosterPreview();
+      switchView('studio');
+      updatePreview();
     }
 
     async function deleteRun(id) {
-      if (!confirm('ต้องการลบรายการนี้ใช่ไหม?')) return;
+      if (!confirm('ลบรายการวิ่งนี้?')) return;
       await supabaseClient.from('run_logs').delete().eq('id', id);
       await loadDashboard();
       await refreshAutoCounters();
     }
 
     // =====================================================
-    // 7. EXPORT HIGH-RES 1080x1920 PNG
+    // 7. RENDER 1080x1920 & iOS SHARE SHEET / DOWNLOAD
     // =====================================================
-    function roundRect(ctx, x, y, w, h, r) {
+    function rRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
       ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -1163,69 +1333,67 @@
       ctx.closePath();
     }
 
-    async function exportPosterPNG() {
+    async function exportOrSharePNG() {
       await document.fonts.ready;
       const canvas = document.getElementById('exportCanvas');
       const ctx = canvas.getContext('2d');
       const W = 1080, H = 1920;
-      const scaleFactor = W / posterFrame.clientWidth;
+      const sf = W / posterBox.clientWidth;
 
-      ctx.fillStyle = '#12161C';
+      ctx.fillStyle = '#0A0D12';
       ctx.fillRect(0, 0, W, H);
 
-      // Draw Background Photo matching preview pan/zoom
       if (posterImg.naturalWidth > 0) {
-        const imgW = posterImg.clientWidth * scaleFactor * imgState.scale;
-        const imgH = posterImg.clientHeight * scaleFactor * imgState.scale;
-        const drawX = (W - imgW) / 2 + imgState.x * scaleFactor;
-        const drawY = (H - imgH) / 2 + imgState.y * scaleFactor;
-        ctx.drawImage(posterImg, drawX, drawY, imgW, imgH);
+        const iw = posterImg.clientWidth * sf * imgState.scale;
+        const ih = posterImg.clientHeight * sf * imgState.scale;
+        const dx = (W - iw) / 2 + imgState.x * sf;
+        const dy = (H - ih) / 2 + imgState.y * sf;
+        ctx.drawImage(posterImg, dx, dy, iw, ih);
       }
 
-      // Top & Bottom Gradients
       const gTop = ctx.createLinearGradient(0, 0, 0, H * 0.28);
-      gTop.addColorStop(0, 'rgba(14,18,24,0.88)');
-      gTop.addColorStop(0.5, 'rgba(14,18,24,0.35)');
+      gTop.addColorStop(0, 'rgba(12,16,22,0.9)');
+      gTop.addColorStop(0.5, 'rgba(12,16,22,0.35)');
       gTop.addColorStop(1, 'transparent');
       ctx.fillStyle = gTop;
       ctx.fillRect(0, 0, W, H * 0.28);
 
-      const gBot = ctx.createLinearGradient(0, H * 0.56, 0, H);
+      const gBot = ctx.createLinearGradient(0, H * 0.55, 0, H);
       gBot.addColorStop(0, 'transparent');
-      gBot.addColorStop(0.5, 'rgba(12,16,22,0.55)');
-      gBot.addColorStop(1, 'rgba(12,16,22,0.92)');
+      gBot.addColorStop(0.5, 'rgba(10,14,20,0.55)');
+      gBot.addColorStop(1, 'rgba(10,14,20,0.94)');
       ctx.fillStyle = gBot;
-      ctx.fillRect(0, H * 0.56, W, H * 0.44);
+      ctx.fillRect(0, H * 0.55, W, H * 0.45);
 
       const meta = currentMeta || getDateMeta(document.getElementById('inputDate').value);
       const runLog = document.getElementById('inputRunLog').value || '001';
-      const monthRun = parseInt((document.getElementById('inputMonthRun').value || '1').replace('#',''), 10) || 1;
+      const mRun = parseInt((document.getElementById('inputMonthRun').value || '1').replace('#',''), 10) || 1;
 
-      // Top-Left Run Log Lime Pill
+      // Top Left Pill
       ctx.fillStyle = '#D4FF00';
-      roundRect(ctx, 48, 56, 390, 92, 20);
+      rRect(ctx, 48, 56, 390, 92, 20);
       ctx.fill();
-      ctx.fillStyle = '#090B0E';
+      ctx.fillStyle = '#080A0D';
       ctx.font = '800 54px "Barlow Condensed", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`RUN LOG // ${runLog}`, 82, 120);
 
-      // DAY XX OF 365
+      // Day of Year
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '600 26px "JetBrains Mono", monospace';
       ctx.fillText(`DAY ${meta.dayOfYear}`, 462, 96);
       ctx.fillText(`OF ${meta.totalDays}`, 462, 128);
 
-      // Top-Right Date & Location
+      // Date & Location
       ctx.textAlign = 'right';
       ctx.fillText(meta.displayDate, W - 48, 96);
       ctx.fillText((document.getElementById('inputLocation').value || '').toUpperCase(), W - 48, 128);
 
-      // Glass Pill Left
-      ctx.fillStyle = 'rgba(20, 25, 34, 0.58)';
+      // Glass Pills
+      ctx.fillStyle = 'rgba(18, 23, 32, 0.58)';
       ctx.strokeStyle = 'rgba(255,255,255,0.22)';
       ctx.lineWidth = 2;
-      roundRect(ctx, 48, 174, 490, 96, 20);
+      rRect(ctx, 48, 174, 490, 96, 20);
       ctx.fill(); ctx.stroke();
       ctx.textAlign = 'left';
       ctx.fillStyle = '#FFFFFF';
@@ -1235,24 +1403,23 @@
       ctx.font = '500 20px "JetBrains Mono", monospace';
       ctx.fillText(document.getElementById('inputCoords').value || '', 76, 250);
 
-      // Glass Pill Right
-      ctx.fillStyle = 'rgba(20, 25, 34, 0.58)';
-      roundRect(ctx, W - 368, 174, 320, 96, 20);
+      ctx.fillStyle = 'rgba(18, 23, 32, 0.58)';
+      rRect(ctx, W - 368, 174, 320, 96, 20);
       ctx.fill(); ctx.stroke();
       ctx.textAlign = 'right';
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '700 32px "Barlow Condensed", sans-serif';
-      ctx.fillText(`RUN #${monthRun} • ${meta.monthAbbr}`, W - 76, 218);
+      ctx.fillText(`RUN #${mRun} • ${meta.monthAbbr}`, W - 76, 218);
       ctx.fillStyle = 'rgba(255,255,255,0.82)';
       ctx.font = '500 20px "JetBrains Mono", monospace';
-      ctx.fillText(`${getOrdinal(monthRun)} RUN THIS MONTH`, W - 76, 250);
+      ctx.fillText(`${getOrdinal(mRun)} RUN THIS MONTH`, W - 76, 250);
 
-      // Optional Logo on Export
+      // Logo
       const logoEl = document.getElementById('pvLogo');
       if (logoEl.style.display !== 'none' && logoEl.naturalWidth > 0) {
-        const lH = 74;
-        const lW = (logoEl.naturalWidth / logoEl.naturalHeight) * lH;
-        ctx.drawImage(logoEl, W - 48 - lW, 296, lW, lH);
+        const lh = 74;
+        const lw = (logoEl.naturalWidth / logoEl.naturalHeight) * lh;
+        ctx.drawImage(logoEl, W - 48 - lw, 296, lw, lh);
       }
 
       // Bottom Stats Card
@@ -1260,10 +1427,10 @@
       ctx.fillStyle = 'rgba(18, 22, 28, 0.74)';
       ctx.strokeStyle = 'rgba(255,255,255,0.2)';
       ctx.lineWidth = 3;
-      roundRect(ctx, cX, cY, cW, cH, 38);
+      rRect(ctx, cX, cY, cW, cH, 38);
       ctx.fill(); ctx.stroke();
 
-      // Accent Slant Bars
+      // Slant Bars
       ctx.fillStyle = '#0055FF';
       ctx.beginPath();
       ctx.moveTo(cX + cW - 410, cY);
@@ -1288,10 +1455,10 @@
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 185px "Barlow Condensed", sans-serif';
       ctx.fillText(distStr, cX + 52, cY + 200);
-      const dWidth = ctx.measureText(distStr).width;
+      const dw = ctx.measureText(distStr).width;
       ctx.fillStyle = '#D4FF00';
       ctx.font = '800 76px "Barlow Condensed", sans-serif';
-      ctx.fillText('KM', cX + 68 + dWidth, cY + 200);
+      ctx.fillText('KM', cX + 68 + dw, cY + 200);
 
       ctx.fillStyle = 'rgba(255,255,255,0.78)';
       ctx.font = '600 28px "JetBrains Mono", monospace';
@@ -1305,9 +1472,8 @@
       ctx.lineTo(cX + cW - 42, cY + 286);
       ctx.stroke();
 
-      // Bottom 3 Metrics
+      // 3 Metrics
       const colW = cW / 3;
-      // Time
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 80px "Barlow Condensed", sans-serif';
       ctx.fillText(document.getElementById('inputTime').value || '0:00', cX + 52, cY + 378);
@@ -1315,13 +1481,11 @@
       ctx.font = '600 24px "JetBrains Mono", monospace';
       ctx.fillText('TIME', cX + 52, cY + 418);
 
-      // V-Divider 1
       ctx.beginPath();
       ctx.moveTo(cX + colW, cY + 312);
       ctx.lineTo(cX + colW, cY + 426);
       ctx.stroke();
 
-      // Pace
       const pVal = document.getElementById('inputPace').value || '0:00';
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 80px "Barlow Condensed", sans-serif';
@@ -1333,13 +1497,11 @@
       ctx.font = '600 24px "JetBrains Mono", monospace';
       ctx.fillText('AVG PACE', cX + colW + 40, cY + 418);
 
-      // V-Divider 2
       ctx.beginPath();
       ctx.moveTo(cX + colW * 2, cY + 312);
       ctx.lineTo(cX + colW * 2, cY + 426);
       ctx.stroke();
 
-      // HR
       const hVal = document.getElementById('inputHr').value || '—';
       ctx.fillStyle = '#D4FF00';
       ctx.font = '800 80px "Barlow Condensed", sans-serif';
@@ -1351,46 +1513,68 @@
       ctx.font = '600 24px "JetBrains Mono", monospace';
       ctx.fillText('AVG HR', cX + colW * 2 + 40, cY + 418);
 
-      const link = document.createElement('a');
-      link.download = `RUN_LOG_${runLog}_${meta.runDate}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('ดาวน์โหลดภาพ 1080×1920 สำเร็จ');
+      const fileName = `RUN_LOG_${runLog}_${meta.runDate}.png`;
+
+      // Try iOS Native Share Sheet first (Save to Photos / Share to IG Story)
+      canvas.toBlob(async (blob) => {
+        if (blob && navigator.canShare) {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: `RUN LOG // ${runLog}`
+              });
+              return;
+            } catch (err) {
+              if (err.name === 'AbortError') return;
+            }
+          }
+        }
+        // Fallback direct download
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        toast('⬇ ดาวน์โหลดภาพ 1080×1920 แล้ว');
+      }, 'image/png');
     }
 
     // =====================================================
-    // 8. UI HELPERS & INIT
+    // 8. NAVIGATION & INIT
     // =====================================================
-    function switchTab(tab) {
-      document.getElementById('viewStudio').classList.toggle('hidden', tab !== 'studio');
-      document.getElementById('viewDashboard').classList.toggle('hidden', tab !== 'dashboard');
-      document.getElementById('tabStudio').classList.toggle('active', tab === 'studio');
-      document.getElementById('tabDashboard').classList.toggle('active', tab === 'dashboard');
-      if (tab === 'dashboard') loadDashboard();
+    function switchView(view) {
+      const isStudio = view === 'studio';
+      document.getElementById('studioStage').classList.toggle('hidden', !isStudio);
+      document.getElementById('studioFormCol').classList.toggle('hidden', !isStudio);
+      document.getElementById('studioActions').classList.toggle('hidden', !isStudio);
+      document.getElementById('dashboardView').classList.toggle('hidden', isStudio);
+      document.getElementById('mainWrap').classList.toggle('dashboard-mode', !isStudio);
+      document.getElementById('navStudio').classList.toggle('active', isStudio);
+      document.getElementById('navDash').classList.toggle('active', !isStudio);
+      if (!isStudio) loadDashboard();
     }
 
-    function showToast(msg) {
+    function toast(msg) {
       const el = document.createElement('div');
       el.className = 'toast';
       el.textContent = msg;
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2600);
+      setTimeout(() => el.remove(), 2500);
     }
 
-    // Bind Input Events
     document.getElementById('inputDate').addEventListener('change', refreshAutoCounters);
     document.getElementById('inputDistance').addEventListener('input', () => syncStats('distance'));
     document.getElementById('inputTime').addEventListener('input', () => syncStats('time'));
     document.getElementById('inputPace').addEventListener('input', () => syncStats('pace'));
     ['inputHr', 'inputSession', 'inputLocation', 'inputCoords'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updatePosterPreview);
+      document.getElementById(id).addEventListener('input', updatePreview);
     });
 
-    // Startup
     (async () => {
-      const today = new Date();
+      const now = new Date();
       document.getElementById('inputDate').value =
-        `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+        `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
       initSupabase();
       await refreshAutoCounters();
     })();
