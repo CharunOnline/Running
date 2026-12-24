@@ -1349,11 +1349,26 @@
       ctx.fillStyle = '#0A0D12';
       ctx.fillRect(0, 0, W, H);
 
-      if (posterImg.naturalWidth > 0) {
-        const iw = posterImg.clientWidth * sf * imgState.scale;
-        const ih = posterImg.clientHeight * sf * imgState.scale;
+      if (posterImg.naturalWidth > 0 && posterImg.naturalHeight > 0) {
+        const boxRatio = W / H; // 9:16
+        const imgRatio = posterImg.naturalWidth / posterImg.naturalHeight;
+
+        let baseW, baseH;
+        if (imgRatio > boxRatio) {
+          // ภาพกว้างกว่ากรอบ 9:16 -> ให้ความสูงเต็มกรอบ แล้วครอปซ้าย-ขวา
+          baseH = H;
+          baseW = H * imgRatio;
+        } else {
+          // ภาพสูงกว่ากรอบ 9:16 -> ให้ความกว้างเต็มกรอบ แล้วครอปบน-ล่าง
+          baseW = W;
+          baseH = W / imgRatio;
+        }
+
+        const iw = baseW * imgState.scale;
+        const ih = baseH * imgState.scale;
         const dx = (W - iw) / 2 + imgState.x * sf;
         const dy = (H - ih) / 2 + imgState.y * sf;
+
         ctx.drawImage(posterImg, dx, dy, iw, ih);
       }
 
