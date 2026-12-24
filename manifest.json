@@ -1,0 +1,38 @@
+{
+  "name": "RUN LOG // 2027",
+  "short_name": "RunLog27",
+  "description": "ระบบเก็บสถิติการวิ่งรายวันและสร้างภาพโพสต์ผลการวิ่ง 9:16 พร้อมซิงค์ฐานข้อมูล Supabase",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0D12",
+  "theme_color": "#D4FF00",
+  "lang": "th",
+  "dir": "ltr",
+  "categories": [
+    "sports",
+    "health",
+    "fitness"
+  ],
+  "icons": [
+    {
+      "src": "./running.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./running.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./running.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
